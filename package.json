@@ -709,7 +709,7 @@
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
-    "test": "node esbuild.mjs --tests && node --test dist-test/",
+    "test": "node esbuild.mjs --tests && node --test \"dist-test/*.test.cjs\"",
     "test:integration": "node esbuild.mjs && node esbuild.mjs --integration && node test/integration/run.mjs",
     "preview": "node preview/server.mjs",
     "package": "node esbuild.mjs --production && vsce package --no-dependencies"
