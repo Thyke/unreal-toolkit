@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "descriptor-common.schema.json",
+  "definitions": {
+    "platforms": {
+      "type": "array",
+      "items": { "type": "string", "examples": [ "Win64", "Mac", "Linux", "LinuxArm64", "Android", "IOS", "TVOS", "VisionOS" ] }
+    },
+    "targets": {
+      "type": "array",
+      "items": { "enum": [ "Game", "Server", "Client", "Editor", "Program" ] }
+    },
+    "configurations": {
+      "type": "array",
+      "items": { "enum": [ "Debug", "DebugGame", "Development", "Test", "Shipping" ] }
+    },
+    "module": {
+      "type": "object",
+      "required": [ "Name", "Type" ],
+      "properties": {
+        "Name": { "type": "string", "description": "Name of the module; matches its folder and <Name>.Build.cs." },
+        "Type": {
+          "description": "Which kinds of target the module is loaded in.",
+          "enum": [ "Runtime", "RuntimeNoCommandlet", "RuntimeAndProgram", "CookedOnly", "UncookedOnly", "Developer", "DeveloperTool", "Editor", "EditorNoCommandlet", "EditorAndProgram", "Program", "ServerOnly", "ClientOnly", "ClientOnlyNoCommandlet" ],
+          "enumDescriptions": [
+            "Loaded in every target except programs.",
+            "Like Runtime, but not when running a commandlet.",
+            "Loaded in every target, programs included.",
+            "Loaded only in cooked games.",
+            "Loaded in the editor and in uncooked games; holds Blueprint nodes that are compiled out when cooking.",
+            "Deprecated: use DeveloperTool.",
+            "Loaded in the editor and in targets built with developer tools.",
+            "Loaded only when the editor starts.",
+            "Like Editor, but not when running a commandlet.",
+            "Loaded in the editor and in programs.",
+            "Loaded only in standalone programs.",
+            "Loaded only on dedicated servers.",
+            "Loaded everywhere except dedicated servers.",
+            "Like ClientOnly, but not when running a commandlet."
+          ]
+        },
+        "LoadingPhase": {
+          "description": "When during startup the module is loaded.",
+          "default": "Default",
+          "enum": [ "EarliestPossible", "PostConfigInit", "PostSplashScreen", "PreEarlyLoadingScreen", "PreLoadingScreen", "PreDefault", "Default", "PostDefault", "PostEngineInit", "None" ],
+          "enumDescriptions": [
+            "As soon as possible; only for modules needed to read pak files.",
+            "After the config system is ready, before the engine initialises.",
+            "Right after the splash screen appears.",
+            "Before the early loading screen is set up.",
+            "Before the loading screen starts.",
+            "Just before the Default phase.",
+            "During engine initialisation, after game modules are loaded. Right for most modules.",
+            "Just after the Default phase.",
+            "After the engine has finished initialising.",
+            "Not loaded automatically."
+          ]
+        },
+        "PlatformAllowList": { "$ref": "#/definitions/platforms", "description": "Only load on these platforms." },
+        "PlatformDenyList": { "$ref": "#/definitions/platforms", "description": "Do not load on these platforms." },
+        "TargetAllowList": { "$ref": "#/definitions/targets", "description": "Only load in these target types." },
+        "TargetDenyList": { "$ref": "#/definitions/targets", "description": "Do not load in these target types." },
+        "TargetConfigurationAllowList": { "$ref": "#/definitions/configurations" },
+        "TargetConfigurationDenyList": { "$ref": "#/definitions/configurations" },
+        "ProgramAllowList": { "type": "array", "items": { "type": "string" } },
+        "ProgramDenyList": { "type": "array", "items": { "type": "string" } },
+        "AdditionalDependencies": { "type": "array", "items": { "type": "string" }, "description": "Extra modules to build before this one." },
+        "HasExplicitPlatforms": { "type": "boolean", "description": "When true, an empty PlatformAllowList means no platforms instead of all." }
+      }
+    },
+    "pluginReference": {
+      "type": "object",
+      "required": [ "Name", "Enabled" ],
+      "properties": {
+        "Name": { "type": "string", "description": "Name of the plugin (the .uplugin file name)." },
+        "Enabled": { "type": "boolean" },
+        "Optional": { "type": "boolean", "description": "Do not fail when the plugin is missing." },
+        "Description": { "type": "string" },
+        "MarketplaceURL": { "type": "string" },
+        "PlatformAllowList": { "$ref": "#/definitions/platforms" },
+        "PlatformDenyList": { "$ref": "#/definitions/platforms" },
+        "TargetAllowList": { "$ref": "#/definitions/targets" },
+        "TargetDenyList": { "$ref": "#/definitions/targets" },
+        "TargetConfigurationAllowList": { "$ref": "#/definitions/configurations" },
+        "TargetConfigurationDenyList": { "$ref": "#/definitions/configurations" },
+        "SupportedTargetPlatforms": { "$ref": "#/definitions/platforms" },
+        "HasExplicitPlatforms": { "type": "boolean" }
+      }
+    }
+  }
+}

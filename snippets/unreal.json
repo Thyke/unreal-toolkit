@@ -1,0 +1,254 @@
+{
+	"UCLASS": {
+		"prefix": "uclass",
+		"description": "Reflected class",
+		"body": [
+			"UCLASS(${1:Blueprintable})",
+			"class ${2:MODULE_API} ${3|U,A|}${4:${TM_FILENAME_BASE}} : public ${5:UObject}",
+			"{",
+			"\tGENERATED_BODY()",
+			"",
+			"public:",
+			"\t$0",
+			"};"
+		]
+	},
+	"USTRUCT": {
+		"prefix": "ustruct",
+		"description": "Reflected struct",
+		"body": [
+			"USTRUCT(BlueprintType)",
+			"struct F${1:${TM_FILENAME_BASE}}",
+			"{",
+			"\tGENERATED_BODY()",
+			"",
+			"\tUPROPERTY(EditAnywhere, BlueprintReadWrite)",
+			"\t${2:int32} ${3:Value} = ${4:0};$0",
+			"};"
+		]
+	},
+	"UENUM": {
+		"prefix": "uenum",
+		"description": "Reflected enum class",
+		"body": [
+			"UENUM(BlueprintType)",
+			"enum class E${1:Name} : uint8",
+			"{",
+			"\t${2:None} UMETA(DisplayName = \"${3:None}\"),",
+			"\t$0",
+			"};"
+		]
+	},
+	"UENUM flags": {
+		"prefix": "uenumflags",
+		"description": "Bit-flag enum usable as a Bitmask property",
+		"body": [
+			"UENUM(BlueprintType, meta = (Bitflags, UseEnumValuesAsMaskValuesInEditor = \"true\"))",
+			"enum class E${1:Name} : uint8",
+			"{",
+			"\tNone = 0 UMETA(Hidden),",
+			"\t${2:First} = 1 << 0,",
+			"\t${3:Second} = 1 << 1,$0",
+			"};",
+			"ENUM_CLASS_FLAGS(E${1:Name});"
+		]
+	},
+	"UINTERFACE": {
+		"prefix": "uinterface",
+		"description": "Unreal interface pair",
+		"body": [
+			"UINTERFACE(MinimalAPI, Blueprintable)",
+			"class U${1:Name} : public UInterface",
+			"{",
+			"\tGENERATED_BODY()",
+			"};",
+			"",
+			"class ${2:MODULE_API} I${1:Name}",
+			"{",
+			"\tGENERATED_BODY()",
+			"",
+			"public:",
+			"\t$0",
+			"};"
+		]
+	},
+	"UPROPERTY": {
+		"prefix": "uprop",
+		"description": "Editable, Blueprint-visible property",
+		"body": [
+			"UPROPERTY(${1|EditAnywhere,EditDefaultsOnly,EditInstanceOnly,VisibleAnywhere|}, ${2|BlueprintReadWrite,BlueprintReadOnly|}, Category = \"${3:Default}\")",
+			"${4:float} ${5:Value}${6: = 0.f};$0"
+		]
+	},
+	"UPROPERTY component": {
+		"prefix": "upropcomp",
+		"description": "Component member created in the constructor",
+		"body": [
+			"UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = \"${1:Components}\", meta = (AllowPrivateAccess = \"true\"))",
+			"TObjectPtr<${2:UStaticMeshComponent}> ${3:Mesh};$0"
+		]
+	},
+	"UPROPERTY replicated": {
+		"prefix": "uproprep",
+		"description": "Replicated property with an OnRep notification",
+		"body": [
+			"UPROPERTY(ReplicatedUsing = OnRep_${2:Value})",
+			"${1:float} ${2:Value};",
+			"",
+			"UFUNCTION()",
+			"void OnRep_${2:Value}();$0"
+		]
+	},
+	"UFUNCTION": {
+		"prefix": "ufunc",
+		"description": "Blueprint-callable function",
+		"body": [
+			"UFUNCTION(BlueprintCallable, Category = \"${1:Default}\")",
+			"${2:void} ${3:FunctionName}(${4});$0"
+		]
+	},
+	"UFUNCTION pure": {
+		"prefix": "ufuncpure",
+		"description": "Blueprint-pure getter",
+		"body": [
+			"UFUNCTION(BlueprintPure, Category = \"${1:Default}\")",
+			"${2:float} ${3:GetValue}() const;$0"
+		]
+	},
+	"UFUNCTION implementable event": {
+		"prefix": "uevent",
+		"description": "Event implemented in Blueprint",
+		"body": [
+			"UFUNCTION(BlueprintImplementableEvent, Category = \"${1:Default}\")",
+			"void ${2:OnSomething}(${3});$0"
+		]
+	},
+	"UFUNCTION native event": {
+		"prefix": "unative",
+		"description": "Native event Blueprint can override",
+		"body": [
+			"UFUNCTION(BlueprintNativeEvent, Category = \"${1:Default}\")",
+			"void ${2:OnSomething}(${3});",
+			"virtual void ${2:OnSomething}_Implementation(${3});$0"
+		]
+	},
+	"UFUNCTION server RPC": {
+		"prefix": "urpcserver",
+		"description": "RPC executed on the server",
+		"body": [
+			"UFUNCTION(Server, ${1|Reliable,Unreliable|})",
+			"void Server${2:DoSomething}(${3});$0"
+		]
+	},
+	"UFUNCTION client RPC": {
+		"prefix": "urpcclient",
+		"description": "RPC executed on the owning client",
+		"body": [
+			"UFUNCTION(Client, ${1|Reliable,Unreliable|})",
+			"void Client${2:DoSomething}(${3});$0"
+		]
+	},
+	"UFUNCTION multicast RPC": {
+		"prefix": "urpcmulti",
+		"description": "RPC executed on the server and all clients",
+		"body": [
+			"UFUNCTION(NetMulticast, ${1|Unreliable,Reliable|})",
+			"void Multicast${2:DoSomething}(${3});$0"
+		]
+	},
+	"GetLifetimeReplicatedProps": {
+		"prefix": "ureplifetime",
+		"description": "Registers replicated properties (needs Net/UnrealNetwork.h)",
+		"body": [
+			"void ${1:AMyActor}::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const",
+			"{",
+			"\tSuper::GetLifetimeReplicatedProps(OutLifetimeProps);",
+			"",
+			"\tDOREPLIFETIME(${1:AMyActor}, ${2:Value});$0",
+			"}"
+		]
+	},
+	"UE_LOG": {
+		"prefix": "uelog",
+		"description": "Log a formatted message",
+		"body": "UE_LOG(${1:LogTemp}, ${2|Log,Warning,Error,Display,Verbose,VeryVerbose,Fatal|}, TEXT(\"${3:message}\")${4});$0"
+	},
+	"UE_LOGFMT": {
+		"prefix": "uelogfmt",
+		"description": "Structured log message (needs Logging/StructuredLog.h)",
+		"body": "UE_LOGFMT(${1:LogTemp}, ${2|Log,Warning,Error,Display,Verbose|}, \"${3:Value is {Value}}\"${4:, Value});$0"
+	},
+	"Log category": {
+		"prefix": "uelogcategory",
+		"description": "Declare and define a log category",
+		"body": [
+			"// In the header:",
+			"DECLARE_LOG_CATEGORY_EXTERN(Log${1:MyGame}, Log, All);",
+			"",
+			"// In one .cpp file:",
+			"DEFINE_LOG_CATEGORY(Log${1:MyGame});$0"
+		]
+	},
+	"On-screen debug message": {
+		"prefix": "uescreen",
+		"description": "Print a message on screen",
+		"body": [
+			"if (GEngine)",
+			"{",
+			"\tGEngine->AddOnScreenDebugMessage(${1:-1}, ${2:5.f}, FColor::${3|Green,Red,Yellow,Cyan,White|}, FString::Printf(TEXT(\"${4:message}\")${5}));",
+			"}$0"
+		]
+	},
+	"Dynamic multicast delegate": {
+		"prefix": "udelegatedynamic",
+		"description": "Delegate type that Blueprint can bind to",
+		"body": "DECLARE_DYNAMIC_MULTICAST_DELEGATE_${1|OneParam,TwoParams,ThreeParams|}(F${2:OnSomething}, ${3:float}, ${4:Value});$0"
+	},
+	"Multicast delegate": {
+		"prefix": "udelegatemulti",
+		"description": "Native multicast delegate type",
+		"body": "DECLARE_MULTICAST_DELEGATE_${1|OneParam,TwoParams,ThreeParams|}(F${2:OnSomething}, ${3:float});$0"
+	},
+	"CreateDefaultSubobject": {
+		"prefix": "ucreatesub",
+		"description": "Create a component in the constructor",
+		"body": "${1:Mesh} = CreateDefaultSubobject<${2:UStaticMeshComponent}>(TEXT(\"${1:Mesh}\"));$0"
+	},
+	"Cast": {
+		"prefix": "ucast",
+		"description": "Checked downcast",
+		"body": [
+			"if (${1:AMyActor}* ${2:Typed} = Cast<${1:AMyActor}>(${3:Object}))",
+			"{",
+			"\t$0",
+			"}"
+		]
+	},
+	"Timer": {
+		"prefix": "utimer",
+		"description": "Start a timer that calls a member function",
+		"body": "GetWorldTimerManager().SetTimer(${1:TimerHandle}, this, &${2:ThisClass}::${3:OnTimer}, ${4:1.f}, ${5|false,true|});$0"
+	},
+	"ensure": {
+		"prefix": "uensure",
+		"description": "Non-fatal assertion with a message",
+		"body": [
+			"if (!ensureMsgf(${1:Condition}, TEXT(\"${2:message}\")${3}))",
+			"{",
+			"\treturn$0;",
+			"}"
+		]
+	},
+	"Line trace": {
+		"prefix": "ulinetrace",
+		"description": "Single line trace by channel",
+		"body": [
+			"FHitResult ${1:Hit};",
+			"FCollisionQueryParams ${2:Params}(SCENE_QUERY_STAT(${3:Trace}), false, this);",
+			"if (GetWorld()->LineTraceSingleByChannel(${1:Hit}, ${4:Start}, ${5:End}, ${6|ECC_Visibility,ECC_Camera,ECC_WorldStatic,ECC_WorldDynamic,ECC_Pawn|}, ${2:Params}))",
+			"{",
+			"\t$0",
+			"}"
+		]
+	}
+}

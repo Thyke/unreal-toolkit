@@ -1,0 +1,726 @@
+{
+  "name": "unreal-toolkit",
+  "displayName": "Unreal Toolkit",
+  "description": "Build, debug, test, package and launch Unreal Engine projects from VS Code with any engine directory you choose: class and module wizards, plugin management, automation tests in the Test Explorer and a live log viewer.",
+  "version": "0.3.0",
+  "publisher": "Thyke",
+  "author": {
+    "name": "Thyke"
+  },
+  "license": "MIT",
+  "icon": "resources/icon.png",
+  "galleryBanner": {
+    "color": "#1b1f2a",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Thyke/unreal-toolkit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Thyke/unreal-toolkit/issues"
+  },
+  "homepage": "https://github.com/Thyke/unreal-toolkit#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "Testing",
+    "Debuggers",
+    "Snippets"
+  ],
+  "keywords": [
+    "unreal",
+    "unreal engine",
+    "ue5",
+    "ubt",
+    "uproject",
+    "cpp",
+    "gamedev"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "workspaceContains:*.uproject",
+    "workspaceContains:*/*.uproject",
+    "onCommand:ueToolkit.editorExecutable",
+    "onCommand:ueToolkit.projectFile",
+    "onCommand:ueToolkit.projectDir",
+    "onCommand:ueToolkit.engineRoot"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ueToolkit",
+          "title": "Unreal",
+          "icon": "resources/unreal.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "ueToolkitPanel",
+          "title": "Unreal Log",
+          "icon": "resources/unreal.svg"
+        }
+      ]
+    },
+    "views": {
+      "ueToolkit": [
+        {
+          "type": "webview",
+          "id": "ueToolkit.dashboard",
+          "name": "Dashboard"
+        }
+      ],
+      "ueToolkitPanel": [
+        {
+          "type": "webview",
+          "id": "ueToolkit.log",
+          "name": "Unreal Log"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "ueToolkit.build",
+        "title": "Build",
+        "category": "Unreal",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "ueToolkit.rebuild",
+        "title": "Rebuild",
+        "category": "Unreal",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "ueToolkit.clean",
+        "title": "Clean (UnrealBuildTool)",
+        "category": "Unreal",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "ueToolkit.cancelBuild",
+        "title": "Cancel Build",
+        "category": "Unreal",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "ueToolkit.buildModule",
+        "title": "Build Single Module…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.generateProjectFiles",
+        "title": "Generate Project Files…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.generateCompileCommands",
+        "title": "Generate compile_commands.json",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.deepClean",
+        "title": "Deep Clean (Binaries, Intermediate, …)",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.selectEngine",
+        "title": "Select Engine…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.addEngine",
+        "title": "Add Engine Directory…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.removeEngine",
+        "title": "Remove Engine Directory…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.rescanEngines",
+        "title": "Rescan Installed Engines",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.revealEngine",
+        "title": "Reveal Engine Folder",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.switchEngineVersion",
+        "title": "Switch Project Engine Version…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.selectProject",
+        "title": "Select Project (.uproject)…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.selectTarget",
+        "title": "Select Build Target…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.selectConfiguration",
+        "title": "Select Build Configuration…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.selectPlatform",
+        "title": "Select Platform…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.openEditor",
+        "title": "Open Unreal Editor",
+        "category": "Unreal",
+        "icon": "$(play)"
+      },
+      {
+        "command": "ueToolkit.buildAndOpenEditor",
+        "title": "Build and Open Unreal Editor",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.launchGame",
+        "title": "Launch Standalone Game",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.launchServerAndClient",
+        "title": "Launch Dedicated Server + Client",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.openDashboard",
+        "title": "Open Dashboard in Editor Area",
+        "category": "Unreal",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "ueToolkit.openProjectFile",
+        "title": "Open .uproject",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.refresh",
+        "title": "Refresh",
+        "category": "Unreal",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "ueToolkit.generateHeaders",
+        "title": "Generate Headers (UnrealHeaderTool Only)",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.debugEditor",
+        "title": "Debug Unreal Editor",
+        "category": "Unreal",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "ueToolkit.attachDebugger",
+        "title": "Attach Debugger to Unreal Editor",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.addDebugConfigurations",
+        "title": "Add Debug Configurations to launch.json",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.newClass",
+        "title": "New C++ Class…",
+        "category": "Unreal",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "ueToolkit.newModule",
+        "title": "New Module…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.newPlugin",
+        "title": "New Plugin…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.togglePlugin",
+        "title": "Enable or Disable Plugin…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.addEnginePlugin",
+        "title": "Add Engine Plugin…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.packageProject",
+        "title": "Package Project…",
+        "category": "Unreal",
+        "icon": "$(package)"
+      },
+      {
+        "command": "ueToolkit.newPackagingProfile",
+        "title": "New Packaging Profile…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.packagePlugin",
+        "title": "Package Plugin…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.runCommandlet",
+        "title": "Run Commandlet…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.engineTasks",
+        "title": "Engine Tasks (Source Engine)…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.liveCodingCompile",
+        "title": "Live Coding Compile",
+        "category": "Unreal",
+        "icon": "$(zap)"
+      },
+      {
+        "command": "ueToolkit.refreshTests",
+        "title": "Refresh Automation Tests",
+        "category": "Unreal",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "ueToolkit.showProjectLog",
+        "title": "Show Project Log",
+        "category": "Unreal",
+        "icon": "$(output)"
+      },
+      {
+        "command": "ueToolkit.pickLogFile",
+        "title": "Choose Log File…",
+        "category": "Unreal"
+      },
+      {
+        "command": "ueToolkit.showLog",
+        "title": "Show Extension Log",
+        "category": "Unreal"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "ueToolkit.openDashboard",
+          "when": "view == ueToolkit.dashboard",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ueToolkit.refresh",
+          "when": "view == ueToolkit.dashboard",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ueToolkit.cancelBuild",
+          "when": "ueToolkit.building"
+        },
+        {
+          "command": "ueToolkit.revealEngine",
+          "when": "false"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "ueToolkit.newClass",
+          "when": "explorerResourceIsFolder && ueToolkit.hasProject",
+          "group": "navigation@20"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "ueToolkit.build",
+        "key": "ctrl+alt+b",
+        "mac": "cmd+alt+b",
+        "when": "ueToolkit.hasProject && !ueToolkit.building"
+      },
+      {
+        "command": "ueToolkit.cancelBuild",
+        "key": "ctrl+alt+b",
+        "mac": "cmd+alt+b",
+        "when": "ueToolkit.building"
+      }
+    ],
+    "languages": [
+      {
+        "id": "json",
+        "extensions": [
+          ".uproject",
+          ".uplugin"
+        ]
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "ueToolkit",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "build",
+              "rebuild",
+              "clean",
+              "headers",
+              "projectFiles",
+              "clangDatabase",
+              "package",
+              "packagePlugin",
+              "commandlet",
+              "engineTask"
+            ],
+            "description": "What to run."
+          },
+          "target": {
+            "type": "string",
+            "description": "Build target, e.g. MyGameEditor. Defaults to the target selected in the Unreal dashboard."
+          },
+          "configuration": {
+            "type": "string",
+            "description": "Debug, DebugGame, Development, Test or Shipping. Defaults to the selected configuration."
+          },
+          "platform": {
+            "type": "string",
+            "description": "Win64, Linux, Mac, … Defaults to the selected platform."
+          },
+          "module": {
+            "type": "string",
+            "description": "Build only this module (passes -Module=<name> to UnrealBuildTool)."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "vscode",
+              "visualstudio",
+              "default"
+            ],
+            "description": "Project file format, for the projectFiles action. \"default\" follows the Source Code preference of the Unreal Editor."
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra arguments passed to UnrealBuildTool."
+          },
+          "profile": {
+            "type": "string",
+            "description": "For \"package\": name of a profile from ueToolkit.packaging.profiles."
+          },
+          "plugin": {
+            "type": "string",
+            "description": "For \"packagePlugin\": name of a plugin in the project."
+          },
+          "output": {
+            "type": "string",
+            "description": "For \"packagePlugin\": folder the packaged plugin is written to. Its contents are replaced."
+          },
+          "commandlet": {
+            "type": "string",
+            "enum": [
+              "compileAllBlueprints",
+              "fixupRedirectors",
+              "resavePackages",
+              "fillDerivedDataCache"
+            ],
+            "description": "For \"commandlet\": a built-in commandlet. Leave it out and give \"args\" (e.g. [\"-run=MyCommandlet\"]) for any other."
+          },
+          "engineTask": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "generateProjectFiles",
+              "buildUnrealEditor",
+              "buildShaderCompileWorker",
+              "buildUnrealPak",
+              "buildUnrealInsights"
+            ],
+            "description": "For \"engineTask\": a task on a source engine."
+          }
+        }
+      }
+    ],
+    "configuration": {
+      "title": "Unreal Toolkit",
+      "properties": {
+        "ueToolkit.engines": {
+          "type": "array",
+          "scope": "machine",
+          "default": [],
+          "markdownDescription": "Engine directories added by hand, in addition to the ones found automatically. Each `path` is the engine root: the folder that contains `Engine`.",
+          "items": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Display name."
+              },
+              "path": {
+                "type": "string",
+                "description": "Engine root folder (contains Engine/)."
+              }
+            }
+          }
+        },
+        "ueToolkit.projectFile": {
+          "type": "string",
+          "scope": "window",
+          "default": "",
+          "markdownDescription": "Path to the `.uproject` to use, absolute or relative to the workspace folder. Leave empty to find it automatically."
+        },
+        "ueToolkit.build.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra arguments added to every UnrealBuildTool build."
+        },
+        "ueToolkit.build.saveBeforeBuild": {
+          "type": "boolean",
+          "default": true,
+          "description": "Save all open files before a build starts."
+        },
+        "ueToolkit.build.revealTerminal": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the build output terminal when a build starts."
+        },
+        "ueToolkit.editor.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra arguments passed to the Unreal Editor when it is opened."
+        },
+        "ueToolkit.game.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "-log",
+            "-windowed",
+            "-ResX=1280",
+            "-ResY=720"
+          ],
+          "description": "Arguments used for the standalone game and for the client of Server + Client."
+        },
+        "ueToolkit.projectFiles.format": {
+          "type": "string",
+          "enum": [
+            "ask",
+            "vscode",
+            "visualstudio",
+            "default"
+          ],
+          "enumDescriptions": [
+            "Ask every time.",
+            "VS Code workspace.",
+            "Visual Studio solution.",
+            "Whatever is set under Editor Preferences → Source Code in the Unreal Editor."
+          ],
+          "default": "ask",
+          "description": "Format used by Generate Project Files."
+        },
+        "ueToolkit.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show engine, target, configuration and build buttons in the status bar."
+        },
+        "ueToolkit.debug.type": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "cppvsdbg",
+            "cppdbg",
+            "lldb"
+          ],
+          "enumDescriptions": [
+            "Use the C/C++ extension when it is installed, otherwise CodeLLDB.",
+            "Visual Studio debugger from the C/C++ extension (Windows).",
+            "GDB/LLDB through the C/C++ extension (macOS, Linux).",
+            "CodeLLDB."
+          ],
+          "default": "auto",
+          "description": "Debugger used by Debug Unreal Editor and Attach Debugger."
+        },
+        "ueToolkit.debug.buildBeforeLaunch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Build the editor target before Debug Unreal Editor starts the editor."
+        },
+        "ueToolkit.packaging.profiles": {
+          "type": "array",
+          "scope": "window",
+          "default": [],
+          "markdownDescription": "Packaging profiles used by **Unreal: Package Project…**. Create them with **Unreal: New Packaging Profile…** or by hand.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name shown when choosing a profile."
+              },
+              "platform": {
+                "type": "string",
+                "description": "Win64, Linux, LinuxArm64, Mac, Android, IOS, …"
+              },
+              "configuration": {
+                "type": "string",
+                "enum": [
+                  "Debug",
+                  "DebugGame",
+                  "Development",
+                  "Test",
+                  "Shipping"
+                ],
+                "default": "Development"
+              },
+              "target": {
+                "type": "string",
+                "description": "Target to package. Leave empty when the project has one game target."
+              },
+              "build": {
+                "type": "boolean",
+                "default": true,
+                "description": "Compile the game first."
+              },
+              "cook": {
+                "type": "boolean",
+                "default": true,
+                "description": "Cook content. Off reuses an earlier cook."
+              },
+              "pak": {
+                "type": "boolean",
+                "default": true,
+                "description": "Pack content into .pak files."
+              },
+              "iostore": {
+                "type": "boolean",
+                "default": true,
+                "description": "Use IoStore containers (.utoc / .ucas). Needs pak."
+              },
+              "compressed": {
+                "type": "boolean",
+                "default": true
+              },
+              "prerequisites": {
+                "type": "boolean",
+                "default": false,
+                "description": "Include the prerequisites installer (Windows)."
+              },
+              "debugInfo": {
+                "type": "boolean",
+                "default": true,
+                "description": "Keep debug symbols in the packaged build."
+              },
+              "server": {
+                "type": "boolean",
+                "default": false,
+                "description": "Also package a dedicated server. Needs a source engine and a Server target."
+              },
+              "archiveDirectory": {
+                "type": "string",
+                "default": "${projectDir}/Saved/Packages/${profile}",
+                "description": "Where the finished build is copied. ${projectDir} and ${profile} are replaced; a relative path is relative to the project."
+              },
+              "maps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Maps to cook. Empty cooks what the project settings say."
+              },
+              "extraArgs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Extra BuildCookRun arguments."
+              }
+            }
+          }
+        },
+        "ueToolkit.tests.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "-nullrhi"
+          ],
+          "markdownDescription": "Extra editor arguments for listing and running automation tests. `-nullrhi` runs without rendering, which is faster but makes tests that need the renderer fail; use `-RenderOffscreen` for those."
+        },
+        "ueToolkit.tests.buildBeforeRun": {
+          "type": "boolean",
+          "default": true,
+          "description": "Build the editor target before running automation tests."
+        }
+      }
+    },
+    "snippets": [
+      {
+        "language": "cpp",
+        "path": "./snippets/unreal.json"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": "*.uproject",
+        "url": "./media/schemas/uproject.schema.json"
+      },
+      {
+        "fileMatch": "*.uplugin",
+        "url": "./media/schemas/uplugin.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node esbuild.mjs --tests && node --test dist-test/",
+    "test:integration": "node esbuild.mjs && node esbuild.mjs --integration && node test/integration/run.mjs",
+    "preview": "node preview/server.mjs",
+    "package": "node esbuild.mjs --production && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/codicons": "^0.0.36",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  }
+}

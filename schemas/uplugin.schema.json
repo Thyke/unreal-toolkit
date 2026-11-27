@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Unreal Engine plugin descriptor",
+  "type": "object",
+  "required": [ "FileVersion" ],
+  "properties": {
+    "FileVersion": { "type": "integer", "description": "Version of the descriptor format. 3 for current engines." },
+    "Version": { "type": "integer", "description": "Version number that increases with every release; used to compare versions." },
+    "VersionName": { "type": "string", "description": "Version shown to users, e.g. \"1.2\"." },
+    "FriendlyName": { "type": "string", "description": "Name shown in the editor." },
+    "Description": { "type": "string" },
+    "Category": { "type": "string", "description": "Category in the Plugins window; nest with dots." },
+    "CreatedBy": { "type": "string" },
+    "CreatedByURL": { "type": "string" },
+    "DocsURL": { "type": "string" },
+    "MarketplaceURL": { "type": "string" },
+    "SupportURL": { "type": "string" },
+    "EngineVersion": { "type": "string", "description": "Engine version the plugin was built for, e.g. \"5.4.0\"." },
+    "EnabledByDefault": { "type": "boolean", "description": "Whether the plugin is on without being listed in a .uproject." },
+    "CanContainContent": { "type": "boolean", "description": "The plugin has a Content folder with assets." },
+    "CanContainVerse": { "type": "boolean" },
+    "IsBetaVersion": { "type": "boolean" },
+    "IsExperimentalVersion": { "type": "boolean" },
+    "Installed": { "type": "boolean", "description": "Marks a plugin as installed; its content is not cooked into project pak files by default." },
+    "Hidden": { "type": "boolean", "description": "Not shown in the Plugins window." },
+    "ExplicitlyLoaded": { "type": "boolean", "description": "Not mounted at startup; loaded on request (Game Feature plugins)." },
+    "NoCode": { "type": "boolean" },
+    "RequiresBuildPlatform": { "type": "boolean" },
+    "IsPluginExtension": { "type": "boolean" },
+    "SupportedTargetPlatforms": { "$ref": "descriptor-common.schema.json#/definitions/platforms" },
+    "SupportedPrograms": { "type": "array", "items": { "type": "string" } },
+    "Modules": { "type": "array", "description": "C++ modules of the plugin.", "items": { "$ref": "descriptor-common.schema.json#/definitions/module" } },
+    "Plugins": { "type": "array", "description": "Plugins this plugin depends on.", "items": { "$ref": "descriptor-common.schema.json#/definitions/pluginReference" } },
+    "LocalizationTargets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [ "Name" ],
+        "properties": {
+          "Name": { "type": "string" },
+          "LoadingPolicy": { "enum": [ "Never", "Always", "Editor", "Game", "PropertyNames", "ToolTips" ] }
+        }
+      }
+    },
+    "PreBuildSteps": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+    "PostBuildSteps": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+  }
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+	Development only. Renders the log viewer outside VS Code with a generated log.
+	Query parameters: ?theme=dark|light  &lines=<count, default 4000>  &live=1 (keeps appending)  &state=empty|none
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unreal Toolkit — log preview</title>
+<link rel="stylesheet" href="/media/codicon.css">
+<link rel="stylesheet" href="/media/main.css">
+<link rel="stylesheet" href="/media/log.css">
+<style>
+	:root {
+		--vscode-font-family: "Segoe UI", system-ui, sans-serif;
+		--vscode-font-size: 13px;
+		--vscode-editor-font-family: Consolas, "Courier New", monospace;
+		--vscode-editor-font-size: 12px;
+	}
+	:root[data-theme="dark"] {
+		--vscode-foreground: #cccccc; --vscode-descriptionForeground: #9d9d9d; --vscode-editor-background: #181818;
+		--vscode-widget-border: #313131; --vscode-button-background: #0078d4; --vscode-button-foreground: #ffffff;
+		--vscode-button-hoverBackground: #026ec1; --vscode-textLink-foreground: #4daafc; --vscode-focusBorder: #0078d4;
+		--vscode-input-background: #313131; --vscode-input-border: #3c3c3c; --vscode-input-foreground: #cccccc;
+		--vscode-input-placeholderForeground: #989898; --vscode-badge-background: #616161; --vscode-badge-foreground: #f8f8f8;
+		--vscode-errorForeground: #f85149; --vscode-editorWarning-foreground: #cca700; --vscode-editorWidget-background: #202020;
+		--vscode-list-inactiveSelectionBackground: #37373d; --vscode-toolbar-hoverBackground: rgba(90, 93, 94, 0.31);
+	}
+	:root[data-theme="light"] {
+		--vscode-foreground: #3b3b3b; --vscode-descriptionForeground: #6b6b6b; --vscode-editor-background: #f8f8f8;
+		--vscode-widget-border: #e5e5e5; --vscode-button-background: #005fb8; --vscode-button-foreground: #ffffff;
+		--vscode-button-hoverBackground: #0258a8; --vscode-textLink-foreground: #005fb8; --vscode-focusBorder: #005fb8;
+		--vscode-input-background: #ffffff; --vscode-input-border: #cecece; --vscode-input-foreground: #3b3b3b;
+		--vscode-input-placeholderForeground: #767676; --vscode-badge-background: #cccccc; --vscode-badge-foreground: #3b3b3b;
+		--vscode-errorForeground: #c72e0f; --vscode-editorWarning-foreground: #895503; --vscode-editorWidget-background: #f8f8f8;
+		--vscode-list-inactiveSelectionBackground: #e4e6f1; --vscode-toolbar-hoverBackground: rgba(184, 184, 184, 0.31);
+	}
+	html { background: var(--vscode-editor-background); }
+</style>
+</head>
+<body class="surface-log">
+<div id="app"></div>
+<script>
+	const params = new URLSearchParams(location.search);
+	document.documentElement.dataset.theme = params.get('theme') || 'dark';
+	const scenario = params.get('state') || '';
+	const total = Number(params.get('lines')) || 4000;
+
+	const samples = [
+		['LogInit', 'Display', 'Running engine for game: Starfall'],
+		['LogStreaming', '', 'FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages'],
+		['LogAssetRegistry', 'Display', 'Asset registry cache read as 73.8 MiB from ../../../Starfall/Intermediate/CachedAssetRegistry_0.bin'],
+		['LogShaderCompilers', 'Display', 'Shaders left to compile 412'],
+		['LogBlueprint', 'Warning', '[AssetLog] /Game/UI/WBP_Inventory: Variable "SlotPadding" is deprecated and will be removed'],
+		['LogStarfall', '', 'Inventory initialised with 24 slots for BP_PlayerCharacter_C_0'],
+		['LogNet', 'Verbose', 'NotifyAcceptingConnection accepted from: 127.0.0.1:53021'],
+		['LogStarfall', 'Error', 'Ability GA_Dash failed to activate: missing cooldown tag Cooldown.Ability.Dash on ASC of BP_PlayerCharacter_C_0'],
+		['LogLinker', 'Warning', "Can't find file '/Game/Characters/Hero/Materials/M_Hero_Old'"],
+		['LogTemp', '', 'Tick took 4.21 ms'],
+		['LogAudio', 'Display', 'Audio Device (ID: 1) registered with world UEDPIE_0_L_Arena'],
+		['LogGameplayTags', 'Verbose', 'Tag Ability.Movement.Dash resolved to index 118'],
+	];
+	let counter = 0;
+	const line = () => {
+		const [category, verbosity, message] = samples[(counter * 7 + (counter % 5)) % samples.length];
+		const ms = String((counter * 37) % 1000).padStart(3, '0');
+		const s = String(Math.floor(counter / 40) % 60).padStart(2, '0');
+		const m = String(30 + (Math.floor(counter / 2400) % 30)).padStart(2, '0');
+		counter++;
+		return `[2026.11.27-05.${m}.${s}:${ms}][${String(counter % 1000).padStart(3, ' ')}]${category}: ${verbosity ? verbosity + ': ' : ''}${message}`;
+	};
+	const post = (message) => window.postMessage(message, '*');
+
+	window.acquireVsCodeApi = () => ({
+		getState: () => undefined,
+		setState: () => {},
+		postMessage: (m) => {
+			console.log('to extension:', JSON.stringify(m));
+			if (m.type !== 'ready') return;
+			if (scenario === 'none') { post({ type: 'none', reason: 'Open a folder with an Unreal project to see its log here.' }); return; }
+			post({ type: 'reset', file: 'D:\\Projects\\Starfall\\Saved\\Logs\\Starfall.log', skipped: false });
+			if (scenario === 'empty') return;
+			post({ type: 'lines', lines: ['LogInit: Display: Build: ++UE5+Release-5.4-CL-33043543', 'LogInit: Engine Version: 5.4.4-35576357+++UE5+Release-5.4', ...Array.from({ length: total }, line)] });
+			post({ type: 'lines', lines: ['[2026.11.27-05.59.59:001][  1]LogWindows: Error: === Critical error: ===', 'Assertion failed: Slot != nullptr [File:D:\\Projects\\Starfall\\Source\\Starfall\\Inventory\\InventoryComponent.cpp] [Line: 214]', 'UnrealEditor-Starfall.dll!UInventoryComponent::AddItem() [InventoryComponent.cpp:214]'] });
+			if (params.get('live')) setInterval(() => post({ type: 'lines', lines: Array.from({ length: 3 }, line) }), 400);
+		},
+	});
+</script>
+<script src="/media/log.js"></script>
+</body>
+</html>

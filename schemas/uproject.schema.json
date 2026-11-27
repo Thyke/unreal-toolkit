@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Unreal Engine project descriptor",
+  "type": "object",
+  "required": [ "FileVersion" ],
+  "properties": {
+    "FileVersion": { "type": "integer", "description": "Version of the descriptor format. 3 for current engines." },
+    "EngineAssociation": {
+      "type": "string",
+      "description": "Engine the project opens with: a Launcher version (\"5.4\"), the id of a registered build (\"{GUID}\"), or empty when the project lives inside the engine folder."
+    },
+    "Category": { "type": "string" },
+    "Description": { "type": "string" },
+    "Modules": { "type": "array", "description": "C++ modules of the project.", "items": { "$ref": "descriptor-common.schema.json#/definitions/module" } },
+    "Plugins": { "type": "array", "description": "Plugins switched on or off for this project.", "items": { "$ref": "descriptor-common.schema.json#/definitions/pluginReference" } },
+    "AdditionalRootDirectories": { "type": "array", "items": { "type": "string" } },
+    "AdditionalPluginDirectories": { "type": "array", "items": { "type": "string" }, "description": "Extra folders searched for plugins." },
+    "TargetPlatforms": { "$ref": "descriptor-common.schema.json#/definitions/platforms", "description": "Platforms the project supports; empty means all." },
+    "EpicSampleNameHash": { "type": "string" },
+    "PreBuildSteps": { "type": "object", "description": "Commands run before a build, keyed by host platform.", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+    "PostBuildSteps": { "type": "object", "description": "Commands run after a build, keyed by host platform.", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+    "IsEnterpriseProject": { "type": "boolean" },
+    "DisableEnginePluginsByDefault": { "type": "boolean", "description": "Engine plugins that are on by default stay off unless listed in Plugins." }
+  }
+}

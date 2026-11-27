@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<!--
+	Development only. Renders the dashboard outside VS Code with mock data and VS Code's default theme colours.
+	Query parameters: ?theme=dark|light  &state=idle|building|failed|mismatch|noengine|blueprint|empty  &surface=view|panel
+	                  &tab=modules|plugins|engines  &open=<item keys>  &filter=<text>
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unreal Toolkit — dashboard preview</title>
+<link rel="stylesheet" href="/media/codicon.css">
+<link rel="stylesheet" href="/media/main.css">
+<style>
+	:root {
+		--vscode-font-family: "Segoe UI", system-ui, sans-serif;
+		--vscode-font-size: 13px;
+		--vscode-editor-font-family: Consolas, "Courier New", monospace;
+		--vscode-charts-blue: #3794ff;
+		--vscode-charts-purple: #b180d7;
+		--vscode-charts-orange: #d18616;
+		--vscode-charts-red: #f14c4c;
+	}
+	:root[data-theme="dark"] {
+		--vscode-foreground: #cccccc;
+		--vscode-descriptionForeground: #9d9d9d;
+		--vscode-sideBar-background: #181818;
+		--vscode-editor-background: #1f1f1f;
+		--vscode-widget-border: #313131;
+		--vscode-button-background: #0078d4;
+		--vscode-button-foreground: #ffffff;
+		--vscode-button-hoverBackground: #026ec1;
+		--vscode-button-secondaryBackground: #313131;
+		--vscode-button-secondaryForeground: #cccccc;
+		--vscode-button-secondaryHoverBackground: #3c3c3c;
+		--vscode-textLink-foreground: #4daafc;
+		--vscode-focusBorder: #0078d4;
+		--vscode-dropdown-background: #313131;
+		--vscode-dropdown-border: #3c3c3c;
+		--vscode-dropdown-foreground: #cccccc;
+		--vscode-input-background: #313131;
+		--vscode-input-border: #3c3c3c;
+		--vscode-input-foreground: #cccccc;
+		--vscode-input-placeholderForeground: #989898;
+		--vscode-badge-background: #616161;
+		--vscode-badge-foreground: #f8f8f8;
+		--vscode-errorForeground: #f85149;
+		--vscode-editorWarning-foreground: #cca700;
+		--vscode-testing-iconPassed: #73c991;
+		--vscode-progressBar-background: #0078d4;
+		--vscode-toolbar-hoverBackground: rgba(90, 93, 94, 0.31);
+	}
+	:root[data-theme="light"] {
+		--vscode-foreground: #3b3b3b;
+		--vscode-descriptionForeground: #6b6b6b;
+		--vscode-sideBar-background: #f8f8f8;
+		--vscode-editor-background: #ffffff;
+		--vscode-widget-border: #e5e5e5;
+		--vscode-button-background: #005fb8;
+		--vscode-button-foreground: #ffffff;
+		--vscode-button-hoverBackground: #0258a8;
+		--vscode-button-secondaryBackground: #e5e5e5;
+		--vscode-button-secondaryForeground: #3b3b3b;
+		--vscode-button-secondaryHoverBackground: #cccccc;
+		--vscode-textLink-foreground: #005fb8;
+		--vscode-focusBorder: #005fb8;
+		--vscode-dropdown-background: #ffffff;
+		--vscode-dropdown-border: #cecece;
+		--vscode-dropdown-foreground: #3b3b3b;
+		--vscode-input-background: #ffffff;
+		--vscode-input-border: #cecece;
+		--vscode-input-foreground: #3b3b3b;
+		--vscode-input-placeholderForeground: #767676;
+		--vscode-badge-background: #cccccc;
+		--vscode-badge-foreground: #3b3b3b;
+		--vscode-errorForeground: #c72e0f;
+		--vscode-editorWarning-foreground: #bf8803;
+		--vscode-testing-iconPassed: #388a34;
+		--vscode-progressBar-background: #005fb8;
+		--vscode-toolbar-hoverBackground: rgba(184, 184, 184, 0.31);
+	}
+	html { background: var(--vscode-sideBar-background); }
+	html[data-surface="panel"] { background: var(--vscode-editor-background); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+	const params = new URLSearchParams(location.search);
+	const theme = params.get('theme') || 'dark';
+	const scenario = params.get('state') || 'idle';
+	const surface = params.get('surface') || 'view';
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.surface = surface;
+	document.body.className = `surface-${surface}`;
+
+	const mod = (name, owner, type, pub, priv, src, hdr) => ({
+		name, owner, type, loadingPhase: 'Default', publicDeps: pub, privateDeps: priv, sourceFiles: src, headerFiles: hdr,
+		dir: `D:\\Projects\\Starfall\\${owner === 'project' ? '' : `Plugins\\${owner}\\`}Source\\${name}`,
+		buildFile: `D:\\Projects\\Starfall\\Source\\${name}\\${name}.Build.cs`,
+	});
+	const engine = (name, v, kind, origin, association, root, removable = false) => ({
+		id: root.toLowerCase(), name, root, versionLabel: v, version: {}, kind, origin, association, removable,
+	});
+	const engines = [
+		engine('UE 5.5.1', '5.5.1', 'installed', 'launcher', '5.5', 'C:\\Program Files\\Epic Games\\UE_5.5'),
+		engine('UE 5.4.4', '5.4.4', 'installed', 'launcher', '5.4', 'C:\\Program Files\\Epic Games\\UE_5.4'),
+		engine('Studio Engine (Source)', '5.4.2', 'source', 'manual', '{6F2C1A9E-41B7-4B0C-9C55-0D1E7A3B8F21}', 'D:\\Engines\\UnrealEngine-studio', true),
+	];
+	const project = {
+		name: 'Starfall', file: 'D:\\Projects\\Starfall\\Starfall.uproject', dir: 'D:\\Projects\\Starfall', engineAssociation: '5.4', hasSource: true,
+		targets: [
+			{ name: 'StarfallEditor', type: 'Editor', file: '' }, { name: 'Starfall', type: 'Game', file: '' },
+			{ name: 'StarfallClient', type: 'Client', file: '' }, { name: 'StarfallServer', type: 'Server', file: '' },
+		],
+		modules: [
+			mod('Starfall', 'project', 'Runtime', ['Core', 'CoreUObject', 'Engine', 'InputCore', 'EnhancedInput', 'GameplayAbilities', 'GameplayTags'], ['Slate', 'SlateCore', 'UMG', 'Niagara', 'NetCore'], 114, 77),
+			mod('StarfallEditor', 'project', 'Editor', ['Core', 'Starfall'], ['UnrealEd', 'PropertyEditor', 'ToolMenus', 'Slate', 'SlateCore'], 14, 9),
+			mod('StarfallLoadingScreen', 'project', 'ClientOnly', ['Core'], ['MoviePlayer', 'Slate'], 3, 2),
+		],
+		plugins: [
+			{ name: 'InventoryFramework', friendlyName: 'Inventory Framework', version: '0.1.0', category: 'Gameplay', description: 'Data-driven inventory, equipment and crafting.', enabled: true, hasContent: true, hasSource: true, file: '', dir: 'D:\\Projects\\Starfall\\Plugins\\InventoryFramework',
+				modules: [mod('InventoryCore', 'InventoryFramework', 'Runtime', ['Core', 'GameplayTags'], ['NetCore'], 31, 28), mod('InventoryUI', 'InventoryFramework', 'Runtime', ['InventoryCore', 'UMG'], ['CommonUI'], 12, 12), mod('InventoryEditor', 'InventoryFramework', 'Editor', [], ['UnrealEd', 'InventoryCore'], 6, 5)] },
+			{ name: 'SkyCreatorPlugin', friendlyName: 'Sky Creator', version: '1.41.3', category: 'Rendering', description: '', enabled: true, hasContent: true, hasSource: true, file: '', dir: 'D:\\Projects\\Starfall\\Plugins\\SkyCreator', modules: [mod('SkyCreatorPlugin', 'SkyCreatorPlugin', 'Runtime', ['Core', 'Engine'], ['RenderCore'], 22, 20)] },
+			{ name: 'DebugOverlay', friendlyName: 'Debug Overlay', version: '1.0', category: 'Developer', description: 'On-screen debug panels.', enabled: false, hasContent: false, hasSource: true, file: '', dir: 'D:\\Projects\\Starfall\\Plugins\\DebugOverlay', modules: [mod('DebugOverlay', 'DebugOverlay', 'DeveloperTool', ['Core'], ['ImGui'], 8, 6)] },
+		],
+		externalPlugins: ['CommonUI', 'GameplayAbilities', 'GameplayStateTree', 'ModelingToolsEditorMode', 'Mover', 'Niagara', 'StateTree'].map((name) => ({ name, enabled: true })).concat([{ name: 'OnlineSubsystemSteam', enabled: false }]),
+	};
+	const base = {
+		hasWorkspace: true, project, projectCount: 1, engines, activeEngineId: engines[1].id, associatedEngineId: engines[1].id,
+		selection: { target: 'StarfallEditor', configuration: 'Development', platform: 'Win64' },
+		configurations: ['DebugGame', 'Development'], platforms: ['Win64'],
+		build: { running: false, errors: 0, warnings: 0, last: { action: 'build', label: 'Build StarfallEditor · Win64 · Development', result: 'success', exitCode: 0, durationMs: 48200, errors: 0, warnings: 2, finishedAt: Date.now() } },
+	};
+	const scenarios = {
+		idle: base,
+		building: { ...base, build: { running: true, action: 'build', label: 'Build StarfallEditor · Win64 · Development', startedAt: Date.now() - 23000, progress: { current: 124, total: 345 }, detail: 'Compile [x64] StarfallAbilitySystemComponent.cpp', errors: 0, warnings: 1 } },
+		failed: { ...base, build: { running: false, errors: 3, warnings: 1, last: { action: 'build', label: 'Build StarfallEditor · Win64 · Development', result: 'failed', exitCode: 6, durationMs: 17400, errors: 3, warnings: 1, finishedAt: Date.now() } } },
+		mismatch: { ...base, activeEngineId: engines[0].id, build: { running: false, errors: 0, warnings: 0 } },
+		noengine: { ...base, engines: [engines[0]], activeEngineId: undefined, associatedEngineId: undefined, build: { running: false, errors: 0, warnings: 0 } },
+		blueprint: { ...base, project: { ...project, hasSource: false, targets: [], modules: [], plugins: [] }, selection: { configuration: 'Development', platform: 'Win64' }, build: { running: false, errors: 0, warnings: 0 } },
+		empty: { hasWorkspace: true, projectCount: 0, engines, selection: { configuration: 'Development', platform: 'Win64' }, configurations: [], platforms: [], build: { running: false, errors: 0, warnings: 0 } },
+	};
+	let state = structuredClone(scenarios[scenario] || base);
+	// &tab=modules|plugins|engines and &open=key1,key2 preset the list (keys look like m:project/Starfall or p:SkyCreatorPlugin).
+	let stored = { tab: params.get('tab') || 'modules', filter: params.get('filter') || '', open: (params.get('open') || '').split(',').filter(Boolean) };
+	const push = () => window.postMessage({ type: 'state', state }, '*');
+
+	// Stand-in for the VS Code webview API: answers the messages the real extension host would answer.
+	window.acquireVsCodeApi = () => ({
+		getState: () => stored,
+		setState: (s) => { stored = s; },
+		postMessage: (m) => {
+			console.log('to extension:', JSON.stringify(m));
+			if (m.type === 'ready') {
+				push();
+			} else if (m.type === 'select') {
+				if (m.key === 'engine') { state.activeEngineId = m.value; } else { state.selection[m.key] = m.value; }
+				push();
+			} else if (m.type === 'command' && m.command === 'ueToolkit.togglePlugin') {
+				const plugin = [...state.project.plugins, ...state.project.externalPlugins].find((p) => p.name === m.arg);
+				plugin.enabled = !plugin.enabled;
+				push();
+			}
+		},
+	});
+</script>
+<script src="/media/main.js"></script>
+</body>
+</html>

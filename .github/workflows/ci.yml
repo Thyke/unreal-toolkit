@@ -1,0 +1,26 @@
+# Runs the unit tests on every platform the extension claims to support. They cover everything in src/core,
+# including starting a (fake) engine build script, so path handling and process control are exercised on
+# macOS and Linux as well as Windows. Nothing here needs an Unreal Engine installation.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
