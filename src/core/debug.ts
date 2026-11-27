@@ -119,7 +119,8 @@ export function parsePsOutput(output: string): EditorProcess[] {
 
 /** Editor processes that were started for this project come first. */
 export function rankProcesses(processes: EditorProcess[], projectFile: string): EditorProcess[] {
-	const needle = path.basename(projectFile).toLowerCase();
+	// Split on both separators: path.basename only knows the separator of the system it runs on.
+	const needle = (projectFile.split(/[\\/]/).pop() ?? projectFile).toLowerCase();
 	const score = (p: EditorProcess): number => (p.commandLine.toLowerCase().includes(needle) ? 0 : 1);
 	return [...processes].sort((a, b) => score(a) - score(b) || a.pid - b.pid);
 }
